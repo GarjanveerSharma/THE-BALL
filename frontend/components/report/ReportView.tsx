@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyButton } from "@/components/ui/CopyButton";
-import { API_URL } from "@/lib/api";
+import { API_URL, IN_BROWSER } from "@/lib/api";
 import { mb, ms, times } from "@/lib/format";
 import { ballStyle, heatColor, speedHeat } from "@/lib/heat";
 import type { Report } from "@/lib/types";
@@ -86,7 +86,7 @@ export function ReportView({ report, runId }: { report: Report; runId: string | 
               Download best.cpp
             </button>
             <CopyButton text={report.best_code} label="Copy best code" />
-            {runId && (
+            {runId && !IN_BROWSER && (
               <a className="btn" href={`${API_URL}/api/runs/${runId}/report.md`} target="_blank" rel="noreferrer">
                 Open the text report
               </a>

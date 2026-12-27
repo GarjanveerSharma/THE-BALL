@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { ReportView } from "@/components/report/ReportView";
 import { EngineOffline } from "@/components/ui/EngineOffline";
-import { api } from "@/lib/api";
+import { IN_BROWSER, api } from "@/lib/api";
 import { useRun } from "@/lib/useRun";
 
 import { FamilyTree } from "./FamilyTree";
@@ -101,6 +101,9 @@ export function RunView({ id }: { id: string }) {
         </div>
       </header>
 
+      {active && !demo && IN_BROWSER && (
+        <p className="text-fog">Keep this tab open. The run happens in your browser and can take a few minutes.</p>
+      )}
       {active && (
         <p role="status" className="panel flex items-center gap-3 p-4">
           <span aria-hidden className="working size-3 shrink-0 rounded-full bg-hot" />

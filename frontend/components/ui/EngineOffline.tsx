@@ -1,14 +1,9 @@
-import { SHOWCASE } from "@/lib/api";
-
 import { CopyButton } from "./CopyButton";
-import { Showcase } from "./Showcase";
 
 const COMMAND =
   "uvicorn app.main:app --app-dir backend --port 8000 --timeout-graceful-shutdown 3";
 
 export function EngineOffline({ onRetry }: { onRetry?: () => void }) {
-  if (SHOWCASE) return <Showcase />;
-
   return (
     <section className="panel grid gap-3 p-5" aria-label="Engine not running">
       <h2 className="text-lg font-semibold">The engine is not running</h2>

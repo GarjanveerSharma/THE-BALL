@@ -2,7 +2,8 @@
 
 import { useEffect, useReducer, useState } from "react";
 
-import { API_URL, ApiError, api } from "./api";
+import { API_URL, ApiError, IN_BROWSER, api } from "./api";
+import { subscribe } from "./browser/runs";
 import type { EngineEvent, Report, RunDetail, RunStatus, Score, Variant } from "./types";
 
 export interface RunState {
@@ -103,8 +104,14 @@ export function useRun(id: string) {
     let stopped = false;
     let source: EventSource | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe: (() => void) | undefined;
 
     function follow() {
+      if (IN_BROWSER) {
+        setConnection("open");
+        unsubscribe = subscribe(id, dispatch);
+        return;
+      }
       source = new EventSource(`${API_URL}/api/runs/${encodeURIComponent(id)}/events`);
       source.onopen = () => setConnection("open");
       source.onerror = () =>
@@ -156,6 +163,7 @@ export function useRun(id: string) {
     return () => {
       stopped = true;
       source?.close();
+      unsubscribe?.();
       clearTimeout(timer);
     };
   }, [id]);

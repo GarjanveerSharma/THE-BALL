@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { EngineOffline } from "@/components/ui/EngineOffline";
-import { REPO } from "@/components/ui/Showcase";
-import { ApiError, SHOWCASE, api } from "@/lib/api";
+import { ApiError, IN_BROWSER, api } from "@/lib/api";
 import { EXAMPLE } from "@/lib/example";
 import type { Health, RunRequest } from "@/lib/types";
 
@@ -22,9 +21,9 @@ const EMPTY: RunRequest = {
   source: "",
   inputs: [""],
   constraints: "",
-  generations: 3,
+  generations: IN_BROWSER ? 2 : 3,
   population: 4,
-  time_limit_s: 5,
+  time_limit_s: IN_BROWSER ? 3 : 5,
   memory_limit_mb: 512,
   std: "gnu++17",
   float_tolerance: null,
@@ -51,8 +50,8 @@ interface Slider {
   unit: string;
 }
 const SLIDERS: Slider[] = [
-  { key: "generations", label: "Generations", help: "Each one uses an AI request", min: 1, max: 10, step: 1, unit: "" },
-  { key: "population", label: "Variants per generation", help: "More ideas, longer run", min: 1, max: 8, step: 1, unit: "" },
+  { key: "generations", label: "Generations", help: "Each one uses an AI request", min: 1, max: IN_BROWSER ? 3 : 10, step: 1, unit: "" },
+  { key: "population", label: "Variants per generation", help: "More ideas, longer run", min: 1, max: IN_BROWSER ? 4 : 8, step: 1, unit: "" },
   { key: "time_limit_s", label: "Time limit per test", help: "Inputs where the original is slower are skipped", min: 1, max: 20, step: 1, unit: " s" },
   { key: "memory_limit_mb", label: "Memory limit", help: "Variants that need more are rejected", min: 64, max: 2048, step: 64, unit: " MB" },
 ];
@@ -116,6 +115,9 @@ export function Playground() {
   async function start() {
     const found: typeof errors = {};
     if (!form.source.trim()) found.source = "Paste a C++ program, or load the example.";
+    else if (IN_BROWSER && form.source.length > 30_000) {
+      found.source = "This program is too long for the website. The limit is 30,000 characters.";
+    }
     if (form.inputs.some((i) => !i.trim())) {
       found.inputs = "Fill in every sample input, or remove the empty ones.";
     }
@@ -154,10 +156,12 @@ export function Playground() {
       </div>
 
       <div className="mt-6 grid gap-4 empty:hidden">
-        {health === "offline" && <EngineOffline onRetry={checkHealth} />}
+        {health === "offline" && !IN_BROWSER && <EngineOffline onRetry={checkHealth} />}
         {health && health !== "offline" && health.problems.length > 0 && (
           <p className="panel border-sand/60 p-4">
-            The engine is running, but: {health.problems.join(". ")}. Fix it, then restart the engine.
+            {IN_BROWSER
+              ? `${health.problems.join(". ")}.`
+              : `The engine is running, but: ${health.problems.join(". ")}. Fix it, then restart the engine.`}
           </p>
         )}
       </div>
@@ -270,21 +274,20 @@ export function Playground() {
           </details>
 
           <div>
-            {SHOWCASE ? (
-              <a href={REPO} className="btn btn-main min-h-14 w-full text-lg">Get the code to run this</a>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-main min-h-14 w-full text-lg"
-                aria-disabled={sending}
-                onClick={() => !sending && start()}
-              >
-                {sending ? "Starting" : "Start evolving"}
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn btn-main min-h-14 w-full text-lg"
+              aria-disabled={sending}
+              onClick={() => !sending && start()}
+            >
+              {sending ? "Starting" : "Start evolving"}
+            </button>
             <p aria-live="polite" className="mt-3 text-bad">{errors.form}</p>
             <p className="mt-3 text-sm text-fog">
-              Powered by Gemini, with Groq as backup. Other languages are coming soon.
+              {IN_BROWSER
+                ? "Free to use. Your program compiles and runs in this browser tab, and AI (Gemini or Groq) reads it to write new versions, so share only code you are happy to share. "
+                : "Powered by Gemini, with Groq as backup. "}
+              Other languages are coming soon.
             </p>
           </div>
         </div>

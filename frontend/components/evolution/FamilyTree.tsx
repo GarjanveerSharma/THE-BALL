@@ -35,6 +35,9 @@ const WORKING: Record<string, string> = {
 };
 
 export function statusText(v: Variant): string {
+  if (v.status === "rejected" && v.stage === "tests" && !v.error.includes("wrong output")) {
+    return v.error.includes("timed out") ? "Too slow" : "Crashed";
+  }
   if (v.status === "rejected") return STAGES[v.stage] ?? "Rejected";
   if (v.status === "passed" && v.score) return ms(v.score.time_ms);
   return WORKING[v.status] ?? v.status;

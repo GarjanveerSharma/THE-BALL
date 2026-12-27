@@ -1,9 +1,10 @@
+import { browserApi } from "./browser/runs";
 import type { Health, RunDetail, RunRequest, RunSummary } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
-/** True on the public site, which cannot start new runs. */
-export const SHOWCASE = process.env.NEXT_PUBLIC_SHOWCASE === "1";
+/** True on the public site: runs happen in the visitor's browser, without the Python engine. */
+export const IN_BROWSER = process.env.NEXT_PUBLIC_ENGINE === "browser";
 
 export class ApiError extends Error {
   /** status 0 means the engine could not be reached at all. */
@@ -16,8 +17,6 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  if (SHOWCASE) throw new ApiError(0, "New runs are not available on this site");
-
   let response: Response;
   try {
     response = await fetch(API_URL + path, { cache: "no-store", ...init });
@@ -38,7 +37,7 @@ function describe(detail: unknown): string {
   return detail.map((d) => `${d.loc?.slice(1).join(" ")}: ${d.msg}`).join(". ");
 }
 
-export const api = {
+const httpApi = {
   health: () => call<Health>("/api/health"),
   list: () => call<RunSummary[]>("/api/runs"),
   get: (id: string) => call<RunDetail>(`/api/runs/${encodeURIComponent(id)}`),
@@ -51,3 +50,14 @@ export const api = {
   cancel: (id: string) => call<unknown>(`/api/runs/${id}/cancel`, { method: "POST" }),
   remove: (id: string) => call<void>(`/api/runs/${id}`, { method: "DELETE" }),
 };
+
+export const api: typeof httpApi = IN_BROWSER
+  ? {
+      ...browserApi,
+      get: async (id) => {
+        const run = await browserApi.get(id);
+        if (!run) throw new ApiError(404, "Run not found");
+        return run;
+      },
+    }
+  : httpApi;
