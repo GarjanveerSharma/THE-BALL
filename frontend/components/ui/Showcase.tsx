@@ -19,8 +19,7 @@ export function Showcase() {
     <section aria-labelledby="showcase" className="panel grid gap-4 p-6">
       <h2 id="showcase" className="font-display text-xl">Evolve your own code</h2>
       <p className="max-w-prose text-mist/90">
-        The Ball is free and open source. Get it from GitHub, add a free Gemini key and see how
-        fast your programs can get, on your own computer.
+        The Ball is free and open source. Get it from GitHub.
       </p>
       <div className="flex flex-wrap gap-3">
         <a href={REPO} className="btn btn-main">Get The Ball on GitHub</a>
