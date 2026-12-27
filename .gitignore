@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node and Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Made while The Ball runs
+/data/
+theball-out/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Setup downloads
+*.zip
+the-ball-backend-code.md
+
+# System files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10252d;
+  --color-deep: #0a181e;
+  --color-mist: #eaf3f4;
+  --color-fog: #a9bfc5;
+  --color-line: #d6ecf229;
+  --color-cool: #4a9fe0;
+  --color-sand: #f0c27a;
+  --color-hot: #ff7a33;
+  --color-good: #7fd1a0;
+  --color-bad: #f59a8a;
+  --font-display: "Unbounded Variable", sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-spring: cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+  body {
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  button,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sand);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #ff7a3388;
+  }
+}
+
+@layer components {
+  /* Frosted glass. Used on a few panels only, because blur is expensive. */
+  .acrylic {
+    border: 1px solid #ffffff2e;
+    background: #0d1f27a8;
+    backdrop-filter: blur(22px) saturate(1.8);
+  }
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    background: #17323c;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 14px;
+    border: 1px solid #ffffff33;
+    font-weight: 550;
+    /* Soft press, like touching the ball */
+    transition:
+      scale 0.35s var(--ease-spring),
+      background-color 0.15s;
+    touch-action: manipulation;
+  }
+  .btn:hover {
+    background: #ffffff14;
+  }
+  .btn:active {
+    scale: 1.03 0.9;
+    transition-duration: 0.08s;
+  }
+  .btn-main {
+    border-color: transparent;
+    background: var(--color-mist);
+    color: var(--color-deep);
+  }
+  .btn-main:hover {
+    background: #fff;
+  }
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+  }
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #d6ecf24d;
+    background: var(--color-deep);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-bad);
+  }
+}
+
+pre,
+.cm-editor .cm-scroller {
+  font-variant-ligatures: none; /* show != and == exactly as typed */
+}
+.cm-editor {
+  background: var(--color-deep) !important;
+  font-size: 14px;
+}
+.cm-editor .cm-gutters {
+  background: var(--color-deep);
+}
+.cm-editor .cm-scroller {
+  font-family: var(--font-mono);
+}
+
+@keyframes working {
+  50% {
+    scale: 1.14 0.88;
+  }
+}
+.working {
+  animation: working 0.9s ease-in-out infinite;
+}
+@keyframes arrive {
+  from {
+    scale: 0;
+  }
+}
+.arrive {
+  animation: arrive 0.5s var(--ease-spring);
+}
+
+/* Set by Ball.tsx when the device cannot keep up */
+html[data-lite] .acrylic {
+  background: #1d3a45f2;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .acrylic {
+    background: #1d3a45;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Logo. Sizes are in em, so it scales with the font size. */
+.logo {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.logo-a {
+  position: relative;
+  display: inline-block;
+  width: 0.76em;
+  height: 0.6em;
+  margin: 0 0.07em 0 0.07em;
+}
+.logo-ball {
+  position: absolute;
+  left: 0;
+  bottom: -0.02em;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  transform-origin: 50% 100%;
+  transition: scale 0.45s var(--ease-spring);
+}
+.logo-stem {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0.18em;
+  height: 0.58em;
+  background: currentColor;
+}
+a:hover .logo-ball {
+  scale: 0.94 1.1;
+}
+a:active .logo-ball {
+  scale: 1.16 0.78;
+  transition-duration: 0.08s;
+}
+
+/* Language balls on the landing page */
+.language {
+  pointer-events: auto;
+}
+.language-ball {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  transition: scale 0.5s var(--ease-spring);
+}
+.language-ball::before {
+  content: "";
+  position: absolute;
+  left: 17%;
+  top: 11%;
+  width: 34%;
+  height: 16%;
+  border-radius: 50%;
+  rotate: -28deg;
+  background: #ffffff80;
+}
+.language-soon {
+  border: 1px solid #ffffff4d;
+  background: radial-gradient(circle at 34% 28%, #ffffff47, #8fc9d62e 50%, #4a9fe038);
+  font-weight: 500;
+}
+.language-soon::before {
+  background: #ffffff40;
+}
+.language:hover .language-ball {
+  scale: 1.07 0.95;
+}
+.language:active .language-ball {
+  scale: 1.16 0.8;
+  transition-duration: 0.08s;
+}

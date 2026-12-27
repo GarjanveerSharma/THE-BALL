@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    env_file: .env
+    environment:
+      THEBALL_SANDBOX: local # the container itself is the box
+    ports:
+      - "127.0.0.1:8000:8000" # reachable from this computer only
+    volumes:
+      - theball-data:/srv/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 3g
+
+volumes:
+  theball-data:
