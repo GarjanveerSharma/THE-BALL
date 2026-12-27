@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { EngineOffline } from "@/components/ui/EngineOffline";
-import { ApiError, api } from "@/lib/api";
+import { REPO } from "@/components/ui/Showcase";
+import { ApiError, SHOWCASE, api } from "@/lib/api";
 import { EXAMPLE } from "@/lib/example";
 import type { Health, RunRequest } from "@/lib/types";
 
@@ -269,14 +270,18 @@ export function Playground() {
           </details>
 
           <div>
-            <button
-              type="button"
-              className="btn btn-main min-h-14 w-full text-lg"
-              aria-disabled={sending}
-              onClick={() => !sending && start()}
-            >
-              {sending ? "Starting" : "Start evolving"}
-            </button>
+            {SHOWCASE ? (
+              <a href={REPO} className="btn btn-main min-h-14 w-full text-lg">Get the code to run this</a>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-main min-h-14 w-full text-lg"
+                aria-disabled={sending}
+                onClick={() => !sending && start()}
+              >
+                {sending ? "Starting" : "Start evolving"}
+              </button>
+            )}
             <p aria-live="polite" className="mt-3 text-bad">{errors.form}</p>
             <p className="mt-3 text-sm text-fog">
               Powered by Gemini, with Groq as backup. Other languages are coming soon.

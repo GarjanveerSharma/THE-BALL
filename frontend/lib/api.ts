@@ -2,6 +2,9 @@ import type { Health, RunDetail, RunRequest, RunSummary } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
+/** True on the public site, which cannot start new runs. */
+export const SHOWCASE = process.env.NEXT_PUBLIC_SHOWCASE === "1";
+
 export class ApiError extends Error {
   /** status 0 means the engine could not be reached at all. */
   constructor(
@@ -13,6 +16,8 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (SHOWCASE) throw new ApiError(0, "New runs are not available on this site");
+
   let response: Response;
   try {
     response = await fetch(API_URL + path, { cache: "no-store", ...init });
