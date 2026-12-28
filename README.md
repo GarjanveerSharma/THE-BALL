@@ -58,71 +58,6 @@ flowchart LR
 
 The first run on the website downloads the compiler (about 27 MB). A computer works better than a phone.
 
-## Run it on your computer
-
-You need **Linux** or **Windows with WSL**, plus g++, Python 3.10 or newer, and Node.js 20.11 or newer.
-
-> On Windows, run everything inside WSL and clone into your Linux home folder, not `/mnt/c`.
-
-**1. Install the engine**
-
-```bash
-sudo apt install -y g++ python3-venv git
-git clone https://github.com/GarjanveerSharma/THE-BALL.git
-cd THE-BALL
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ./engine -r backend/requirements.txt
-```
-
-**2. Add a free API key**
-
-```bash
-cp .env.example .env
-```
-
-Get a key from [Google AI Studio](https://aistudio.google.com/apikey), put it in `.env` as `GEMINI_API_KEY`, then check the setup:
-
-```bash
-theball doctor
-```
-
-**3. Start the engine**
-
-```bash
-uvicorn app.main:app --app-dir backend --port 8000 --timeout-graceful-shutdown 3
-```
-
-**4. Start the website** in a second terminal
-
-```bash
-cd THE-BALL/frontend
-npm ci
-npm run dev
-```
-
-Open <http://localhost:3000/playground>, press **Load the example**, then **Start evolving**.
-
-<details>
-<summary><b>Deploy your own website</b></summary>
-
-1. Import the repository on [Vercel](https://vercel.com/new) and set **Root Directory** to `frontend`.
-2. Add the environment variable `GEMINI_API_KEY`. `GROQ_API_KEY` is an optional backup. The keys stay on the server.
-3. Deploy. The site uses the browser engine, so you do not need to host the Python engine.
-
-To test this version on your computer, put `NEXT_PUBLIC_ENGINE=browser` and your key in `frontend/.env.local`.
-
-Google's terms do not allow its free API plan for visitors in the EEA, Switzerland and the UK, so the AI route is turned off there.
-
-</details>
-
-## Use it from the terminal
-
-```bash
-theball run examples/two_sum_pairs/slow.cpp \
-  -i examples/two_sum_pairs/input1.txt \
-  --constraints "1 <= n <= 30000"
-```
-
 The best code and the report are saved in `theball-out/`.
 
 | Option | Meaning | Default |
@@ -181,9 +116,6 @@ The tests need no API key. The AI replies are scripted, but compiling, testing a
 ## Good to know
 
 - **Tests cannot prove correctness.** Read the changes before you use the new code.
-- **AI-written code runs on your computer.** On the website it stays inside the browser's sandbox. The local engine has time and memory limits, but that is not a real sandbox. An optional Docker mode is available with `THEBALL_SANDBOX=docker`.
-- **Keep the engine on localhost.** It has no login, so never expose port 8000 to the internet.
-- **Privacy.** Your code is sent to Gemini, or to Groq as backup, to create the variants. On free plans, Google may use it to improve its products, so share only code you are happy to share.
 
 ## Roadmap
 
